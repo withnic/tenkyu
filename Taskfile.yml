@@ -1,0 +1,139 @@
+version: '3'
+
+env:
+  CGO_ENABLED: '0'
+  GOTOOLCHAIN: go1.27.4
+  GOPROXY: 'off'
+  GOSUMDB: 'off'
+
+vars:
+  MODCACHE:
+    sh: go env GOMODCACHE
+  CACHED_GOPROXY: 'file:///{{.MODCACHE | replace "\\" "/"}}/cache/download'
+
+tasks:
+  deps:wails:
+    desc: Build the patched Wails v3 tree from the module cache (ADR-010)
+    run: once
+    dir: tools/wailspatch
+    cmds:
+      - go run . -dest ../../third_party/wails-v3.0.0-tenkyu
+
+  bindings:
+    deps: [deps:wails]
+    env:
+      GOPROXY: '{{.CACHED_GOPROXY}}'
+    cmds:
+      - go run github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0 generate bindings -ts -f '-tags=bindings -mod=readonly' ./cmd/tenkyu
+
+  # Regenerate the exe icon and manifest resource after changing packaging/windows/.
+  icon:
+    env:
+      GOPROXY: '{{.CACHED_GOPROXY}}'
+    cmds:
+      - go run github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0 generate syso -arch amd64 -icon packaging/windows/icon.ico -manifest packaging/windows/tenkyu.exe.manifest -out cmd/tenkyu/rsrc_windows_amd64.syso
+
+  build:frontend:
+    dir: frontend
+    preconditions:
+      - sh: test "$(pnpm --version)" = 12.29.0
+        msg: pnpm 12.29.0 is required.
+    cmds:
+      - pnpm --config.verify-deps-before-run=false run build
+
+  build:
+    cmds:
+      - task: build:frontend
+      - task: build:dist
+
+  build:dist:
+    deps: [deps:wails]
+    cmds:
+      - go build -mod=readonly -trimpath -buildvcs=false -ldflags=-H=windowsgui -o build/tenkyu.exe ./cmd/tenkyu
+
+  test:build:
+    deps: [deps:wails]
+    cmds:
+      - task: build:frontend
+      - go test -mod=readonly -tags=desktoptest ./cmd/tenkyu -run '^TestBuild01$' -count=1
+
+  # T-ACCEPT-02: restore frontend deps offline, rebuild assets, check bindings, then build into an empty dir and inspect the exe.
+  test:dist:
+    deps: [deps:wails]
+    cmds:
+      - pnpm --dir frontend --config.verify-deps-before-run=false install --offline --frozen-lockfile
+      - task: build:frontend
+      - task: check:bindings
+      - go run -mod=readonly ./tools/acceptance dist
+
+  check:gofmt:
+    vars:
+      FILES:
+        sh: gofmt -l cmd internal frontend/*.go
+    preconditions:
+      - sh: test -z "{{.FILES}}"
+        msg: 'gofmt differences: {{.FILES}}'
+    cmds:
+      - echo gofmt clean
+
+  vet:
+    deps: [deps:wails]
+    cmds:
+      - go vet -mod=readonly ./...
+
+  lint:go:
+    deps: [deps:wails]
+    cmds:
+      - golangci-lint run ./...
+
+  test:archtest:
+    deps: [deps:wails]
+    cmds:
+      - go test -mod=readonly ./internal/archtest -count=1
+
+  test:go:
+    deps: [deps:wails]
+    cmds:
+      - go test -mod=readonly -count=1 ./...
+
+  check:bindings:
+    deps: [deps:wails]
+    env:
+      GOPROXY: '{{.CACHED_GOPROXY}}'
+    cmds:
+      - go run -mod=readonly ./cmd/bindingscheck -saved frontend/bindings
+
+  check:types:
+    dir: frontend
+    cmds:
+      - pnpm --config.verify-deps-before-run=false run typecheck
+
+  lint:frontend:
+    dir: frontend
+    cmds:
+      - pnpm --config.verify-deps-before-run=false run lint
+
+  check:depcruise:
+    dir: frontend
+    cmds:
+      - pnpm --config.verify-deps-before-run=false run depcruise
+
+  test:frontend:
+    dir: frontend
+    cmds:
+      - pnpm --config.verify-deps-before-run=false run test
+
+  verify:
+    cmds:
+      - task: build:frontend
+      - task: check:gofmt
+      - task: vet
+      - task: lint:go
+      - task: test:archtest
+      - task: test:go
+      - task: check:bindings
+      - task: check:types
+      - task: lint:frontend
+      - task: check:depcruise
+      - task: test:frontend
+      - task: build:dist

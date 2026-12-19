@@ -1,0 +1,146 @@
+//go:build windows
+
+package edge
+
+import (
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
+
+// tenkyu patch (ADR-010): exposes NavigationStarting arguments and NewWindowRequested.
+
+type _ICoreWebView2NavigationStartingEventArgsVtbl struct {
+	_IUnknownVtbl
+	GetUri             ComProc
+	GetIsUserInitiated ComProc
+	GetIsRedirected    ComProc
+	GetRequestHeaders  ComProc
+	GetCancel          ComProc
+	PutCancel          ComProc
+	GetNavigationId    ComProc
+}
+
+type ICoreWebView2NavigationStartingEventArgs struct {
+	vtbl *_ICoreWebView2NavigationStartingEventArgsVtbl
+}
+
+func (i *ICoreWebView2NavigationStartingEventArgs) GetUri() (string, error) {
+	var uri *uint16
+	hr, _, _ := i.vtbl.GetUri.Call(uintptr(unsafe.Pointer(i)), uintptr(unsafe.Pointer(&uri)))
+	if windows.Handle(hr) != windows.S_OK {
+		return "", windows.Errno(hr)
+	}
+	result := windows.UTF16PtrToString(uri)
+	windows.CoTaskMemFree(unsafe.Pointer(uri))
+	return result, nil
+}
+
+func (i *ICoreWebView2NavigationStartingEventArgs) PutCancel(cancel bool) error {
+	hr, _, _ := i.vtbl.PutCancel.Call(uintptr(unsafe.Pointer(i)), uintptr(boolToInt(cancel)))
+	if windows.Handle(hr) != windows.S_OK {
+		return windows.Errno(hr)
+	}
+	return nil
+}
+
+type _ICoreWebView2NewWindowRequestedEventArgsVtbl struct {
+	_IUnknownVtbl
+	GetUri             ComProc
+	PutNewWindow       ComProc
+	GetNewWindow       ComProc
+	PutHandled         ComProc
+	GetHandled         ComProc
+	GetIsUserInitiated ComProc
+	GetDeferral        ComProc
+	GetWindowFeatures  ComProc
+}
+
+type ICoreWebView2NewWindowRequestedEventArgs struct {
+	vtbl *_ICoreWebView2NewWindowRequestedEventArgsVtbl
+}
+
+func (i *ICoreWebView2NewWindowRequestedEventArgs) GetUri() (string, error) {
+	var uri *uint16
+	hr, _, _ := i.vtbl.GetUri.Call(uintptr(unsafe.Pointer(i)), uintptr(unsafe.Pointer(&uri)))
+	if windows.Handle(hr) != windows.S_OK {
+		return "", windows.Errno(hr)
+	}
+	result := windows.UTF16PtrToString(uri)
+	windows.CoTaskMemFree(unsafe.Pointer(uri))
+	return result, nil
+}
+
+func (i *ICoreWebView2NewWindowRequestedEventArgs) PutHandled(handled bool) error {
+	hr, _, _ := i.vtbl.PutHandled.Call(uintptr(unsafe.Pointer(i)), uintptr(boolToInt(handled)))
+	if windows.Handle(hr) != windows.S_OK {
+		return windows.Errno(hr)
+	}
+	return nil
+}
+
+type _ICoreWebView2NewWindowRequestedEventHandlerVtbl struct {
+	_IUnknownVtbl
+	Invoke ComProc
+}
+
+type ICoreWebView2NewWindowRequestedEventHandler struct {
+	vtbl *_ICoreWebView2NewWindowRequestedEventHandlerVtbl
+	impl _ICoreWebView2NewWindowRequestedEventHandlerImpl
+}
+
+func _ICoreWebView2NewWindowRequestedEventHandlerIUnknownQueryInterface(this *ICoreWebView2NewWindowRequestedEventHandler, refiid, object uintptr) uintptr {
+	return this.impl.QueryInterface(refiid, object)
+}
+
+func _ICoreWebView2NewWindowRequestedEventHandlerIUnknownAddRef(this *ICoreWebView2NewWindowRequestedEventHandler) uintptr {
+	return handlerAddRef(unsafe.Pointer(this))
+}
+
+func _ICoreWebView2NewWindowRequestedEventHandlerIUnknownRelease(this *ICoreWebView2NewWindowRequestedEventHandler) uintptr {
+	return handlerRelease(unsafe.Pointer(this))
+}
+
+func _ICoreWebView2NewWindowRequestedEventHandlerInvoke(this *ICoreWebView2NewWindowRequestedEventHandler, sender *ICoreWebView2, args *ICoreWebView2NewWindowRequestedEventArgs) uintptr {
+	return this.impl.NewWindowRequested(sender, args)
+}
+
+type _ICoreWebView2NewWindowRequestedEventHandlerImpl interface {
+	_IUnknownImpl
+	NewWindowRequested(sender *ICoreWebView2, args *ICoreWebView2NewWindowRequestedEventArgs) uintptr
+}
+
+var _ICoreWebView2NewWindowRequestedEventHandlerFn = _ICoreWebView2NewWindowRequestedEventHandlerVtbl{
+	_IUnknownVtbl{
+		NewComProc(_ICoreWebView2NewWindowRequestedEventHandlerIUnknownQueryInterface),
+		NewComProc(_ICoreWebView2NewWindowRequestedEventHandlerIUnknownAddRef),
+		NewComProc(_ICoreWebView2NewWindowRequestedEventHandlerIUnknownRelease),
+	},
+	NewComProc(_ICoreWebView2NewWindowRequestedEventHandlerInvoke),
+}
+
+func newICoreWebView2NewWindowRequestedEventHandler(impl _ICoreWebView2NewWindowRequestedEventHandlerImpl) *ICoreWebView2NewWindowRequestedEventHandler {
+	return &ICoreWebView2NewWindowRequestedEventHandler{
+		vtbl: &_ICoreWebView2NewWindowRequestedEventHandlerFn,
+		impl: impl,
+	}
+}
+
+func (i *ICoreWebView2) AddNewWindowRequested(eventHandler *ICoreWebView2NewWindowRequestedEventHandler, token *_EventRegistrationToken) error {
+	hr, _, _ := i.vtbl.AddNewWindowRequested.Call(
+		uintptr(unsafe.Pointer(i)),
+		uintptr(unsafe.Pointer(eventHandler)),
+		uintptr(unsafe.Pointer(token)),
+	)
+	if windows.Handle(hr) != windows.S_OK {
+		return windows.Errno(hr)
+	}
+	return nil
+}
+
+func (e *Chromium) NewWindowRequested(sender *ICoreWebView2, args *ICoreWebView2NewWindowRequestedEventArgs) uintptr {
+	if !e.shuttingDown && e.NewWindowRequestedCallback != nil {
+		e.NewWindowRequestedCallback(sender, args)
+	}
+	return 0
+}

@@ -1,0 +1,15 @@
+package application
+
+// tenkyu patch (ADR-010): host hooks for WebView2 NavigationStarting and NewWindowRequested.
+
+// WebviewNavigationStartingEvent is a top-level navigation that the host may cancel.
+type WebviewNavigationStartingEvent interface {
+	URI() (string, error)
+	Cancel() error
+}
+
+// WebviewNewWindowRequestedEvent is a new-window request that the host may mark as handled.
+type WebviewNewWindowRequestedEvent interface {
+	URI() (string, error)
+	SetHandled() error
+}

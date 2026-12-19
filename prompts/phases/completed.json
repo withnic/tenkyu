@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "phases": {
+    "01_foundation": {
+      "status": "completed",
+      "at": "2026-12-13T05:55:27Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "01_foundation_gate": {
+      "status": "completed",
+      "at": "2026-12-13T06:38:17Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "02_root_config": {
+      "status": "completed",
+      "at": "2026-12-13T07:49:33Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "03_sqlite_schema": {
+      "status": "completed",
+      "at": "2026-12-13T08:18:16Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "04_boundary_worker": {
+      "status": "completed",
+      "at": "2026-12-13T08:31:17Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "04_boundary_worker_paths": {
+      "status": "completed",
+      "at": "2026-12-13T08:45:32Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "04_discovery": {
+      "status": "completed",
+      "at": "2026-12-13T08:54:32Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "05_extraction": {
+      "status": "completed",
+      "at": "2026-12-13T09:13:57Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "06_incremental_sync": {
+      "status": "completed",
+      "at": "2026-12-13T09:30:58Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "06_incremental_sync_runtime": {
+      "status": "completed",
+      "at": "2026-12-13T09:44:29Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "07_project_services": {
+      "status": "completed",
+      "at": "2026-12-13T09:56:12Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "08_search": {
+      "status": "completed",
+      "at": "2026-12-13T10:04:03Z",
+      "source": "run",
+      "run_id": "20261211T172600Z-14a8788ea9668ac5"
+    },
+    "09_task_updates": {
+      "status": "completed",
+      "at": "2026-12-16T11:01:26Z",
+      "source": "manual"
+    },
+    "09_task_updates_capability": {
+      "status": "completed",
+      "at": "2026-12-16T11:09:16Z",
+      "source": "run",
+      "run_id": "20261216T110238Z-b7e35616e5681402"
+    },
+    "09_task_updates_service": {
+      "status": "completed",
+      "at": "2026-12-16T11:17:22Z",
+      "source": "run",
+      "run_id": "20261216T110238Z-b7e35616e5681402"
+    },
+    "09_task_updates_service_recovery": {
+      "status": "completed",
+      "at": "2026-12-16T11:26:04Z",
+      "source": "run",
+      "run_id": "20261216T110238Z-b7e35616e5681402"
+    },
+    "10_host_navigation": {
+      "status": "completed",
+      "at": "2026-12-16T11:35:06Z",
+      "source": "run",
+      "run_id": "20261216T110238Z-b7e35616e5681402"
+    },
+    "10_viewer": {
+      "status": "completed",
+      "at": "2026-12-16T11:42:26Z",
+      "source": "run",
+      "run_id": "20261216T110238Z-b7e35616e5681402"
+    },
+    "11_interactions": {
+      "status": "completed",
+      "at": "2026-12-16T15:49:18Z",
+      "source": "run",
+      "run_id": "20261216T110238Z-b7e35616e5681402"
+    },
+    "12_acceptance": {
+      "status": "completed",
+      "at": "2026-12-16T15:56:25Z",
+      "source": "run",
+      "run_id": "20261216T110238Z-b7e35616e5681402"
+    },
+    "13_root_settings_core": {
+      "status": "completed",
+      "at": "2026-12-16T16:46:22Z",
+      "source": "run",
+      "run_id": "20261216T163531Z-e79a559147e5029c"
+    },
+    "14_root_settings_ui": {
+      "status": "completed",
+      "at": "2026-12-16T16:53:09Z",
+      "source": "run",
+      "run_id": "20261216T163531Z-e79a559147e5029c"
+    },
+    "15_worktree_groups_index": {
+      "status": "completed",
+      "at": "2026-12-17T12:13:23Z",
+      "source": "run",
+      "run_id": "20261217T115714Z-6f89161d0d17d317"
+    },
+    "16_worktree_git": {
+      "status": "completed",
+      "at": "2026-12-17T12:18:57Z",
+      "source": "run",
+      "run_id": "20261217T115714Z-6f89161d0d17d317"
+    },
+    "17_worktree_ui": {
+      "status": "completed",
+      "at": "2026-12-17T12:26:08Z",
+      "source": "run",
+      "run_id": "20261217T115714Z-6f89161d0d17d317"
+    },
+    "18_project_meta_index": {
+      "status": "completed",
+      "at": "2026-12-17T17:06:09Z",
+      "source": "run",
+      "run_id": "20261217T125136Z-7f40927052711e49"
+    },
+    "19_list_progress_filters_origin": {
+      "status": "completed",
+      "at": "2026-12-17T17:11:37Z",
+      "source": "run",
+      "run_id": "20261217T125136Z-7f40927052711e49"
+    },
+    "20_document_tree": {
+      "status": "completed",
+      "at": "2026-12-17T17:15:41Z",
+      "source": "run",
+      "run_id": "20261217T125136Z-7f40927052711e49"
+    },
+    "21_images_index": {
+      "status": "completed",
+      "at": "2026-12-17T17:50:50Z",
+      "source": "run",
+      "run_id": "20261217T173821Z-e28dbdee8b7e367d"
+    },
+    "22_modern_theme": {
+      "status": "completed",
+      "at": "2026-12-18T10:14:22Z",
+      "source": "run",
+      "run_id": "20261217T173821Z-e28dbdee8b7e367d"
+    },
+    "23_images_cards_ui": {
+      "status": "completed",
+      "at": "2026-12-18T10:18:17Z",
+      "source": "run",
+      "run_id": "20261217T173821Z-e28dbdee8b7e367d"
+    }
+  }
+}

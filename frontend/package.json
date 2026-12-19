@@ -1,0 +1,24 @@
+{
+  "name": "tenkyu",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint src",
+    "depcruise": "node scripts/dependency-cruiser-check.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@wailsio/runtime": "3.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "dependency-cruiser": "18.9.1",
+    "jsdom": "31.2.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

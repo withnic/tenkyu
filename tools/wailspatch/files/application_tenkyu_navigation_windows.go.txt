@@ -1,0 +1,39 @@
+//go:build windows
+
+package application
+
+import "github.com/wailsapp/wails/v3/internal/webview2/pkg/edge"
+
+// tenkyu patch (ADR-010): adapts the WebView2 event arguments to the public host hooks.
+
+type windowsNavigationStartingEvent struct {
+	args *edge.ICoreWebView2NavigationStartingEventArgs
+}
+
+func (e windowsNavigationStartingEvent) URI() (string, error) { return e.args.GetUri() }
+
+func (e windowsNavigationStartingEvent) Cancel() error { return e.args.PutCancel(true) }
+
+type windowsNewWindowRequestedEvent struct {
+	args *edge.ICoreWebView2NewWindowRequestedEventArgs
+}
+
+func (e windowsNewWindowRequestedEvent) URI() (string, error) { return e.args.GetUri() }
+
+func (e windowsNewWindowRequestedEvent) SetHandled() error { return e.args.PutHandled(true) }
+
+func (w *windowsWebviewWindow) tenkyuNavigationStarting(_ *edge.ICoreWebView2, args *edge.ICoreWebView2NavigationStartingEventArgs) {
+	hook := w.parent.options.Windows.NavigationStarting
+	if hook == nil || args == nil {
+		return
+	}
+	hook(windowsNavigationStartingEvent{args: args})
+}
+
+func (w *windowsWebviewWindow) tenkyuNewWindowRequested(_ *edge.ICoreWebView2, args *edge.ICoreWebView2NewWindowRequestedEventArgs) {
+	hook := w.parent.options.Windows.NewWindowRequested
+	if hook == nil || args == nil {
+		return
+	}
+	hook(windowsNewWindowRequestedEvent{args: args})
+}

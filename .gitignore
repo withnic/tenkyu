@@ -1,0 +1,30 @@
+# Reifu runtime / lock / temporary files
+.reifu/
+.reifu.run.json
+.reifu.jsonc.bak
+.reifu.state.json
+.reifu.lock
+.reifu.tmp.*
+BLOCKED_REPORT.md
+reifu-run.stderr.log
+
+# Generated application artifacts
+/build/
+/frontend/dist/
+/frontend/node_modules/
+
+# AI agent local settings (may contain personal overrides or secrets)
+.claude/settings.local.json
+.gemini/settings.local.json
+
+# Secrets
+.env
+.env.*
+
+*.exe
+
+# Patched Wails v3 generated from the module cache (task deps:wails, ADR-010)
+/third_party/
+
+# Packaged installers and portable zips (packaging/build.ps1)
+/dist/
